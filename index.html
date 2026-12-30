@@ -1,876 +1,299 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ГАГАРИНСКИЙ МАРШРУТ · Оренбург</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
-<style>
-  /* ============ БАЗОВЫЕ СБРОСЫ ============ */
-  *, *::before, *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-  html, body {
-    overflow-x: hidden;
-    width: 100%;
-    min-height: 100%;
-  }
-  body {
-    font-family: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: radial-gradient(ellipse at bottom, #0f1620 0%, #060810 100%);
-    background-attachment: fixed;
-    color: #fff;
-    line-height: 1.4;
-    -webkit-font-smoothing: antialiased;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  /* ============ ФОН ============ */
-  #stars, #rockets { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-  .planet {
-    position: fixed; border-radius: 50%;
-    pointer-events: none; z-index: 0;
-  }
-  .planet1 {
-    width: 20vmin; height: 20vmin;
-    background: radial-gradient(circle at 30% 30%, #a855f7, #4c1d95);
-    top: 5%; right: -8vmin;
-    box-shadow: 0 0 10vmin rgba(168,85,247,0.6);
-    animation: float 15s ease-in-out infinite;
-  }
-  .planet2 {
-    width: 12vmin; height: 12vmin;
-    background: radial-gradient(circle at 30% 30%, #ff6ec7, #7c2d60);
-    bottom: 15%; left: -4vmin;
-    box-shadow: 0 0 8vmin rgba(255,110,199,0.5);
-    animation: float 20s ease-in-out infinite reverse;
-  }
-  @keyframes float {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-3vmin); }
-  }
-
-  /* ============ КОНТЕЙНЕР ============ */
-  .container {
-    width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 16px 16px 32px;
-    padding-top: max(16px, env(safe-area-inset-top));
-    position: relative;
-    z-index: 2;
-  }
-
-  /* ============ ЗАГОЛОВКИ ============ */
-  header { text-align: center; margin-bottom: 20px; }
-  h1 {
-    font-size: clamp(1.4rem, 6vw, 2.8rem);
-    background: linear-gradient(90deg, #7df9ff, #a855f7, #ff6ec7);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    letter-spacing: 2px;
-    font-weight: 900;
-    filter: drop-shadow(0 0 15px rgba(125,249,255,0.4));
-    line-height: 1.15;
-  }
-  .subtitle {
-    color: #7df9ff;
-    margin-top: 8px;
-    letter-spacing: 2px;
-    font-size: clamp(0.65rem, 2.5vw, 0.85rem);
-    opacity: 0.9;
-    font-weight: 700;
-  }
-  .subtitle2 {
-    color: #ff6ec7;
-    margin-top: 6px;
-    letter-spacing: 1px;
-    font-size: clamp(0.55rem, 2vw, 0.7rem);
-    opacity: 0.7;
-  }
-
-  /* ============ КАРТОЧКИ ============ */
-  .card {
-    background: rgba(255,255,255,0.04);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(125,249,255,0.25);
-    border-radius: 20px;
-    padding: clamp(16px, 4vw, 28px);
-    margin-bottom: 16px;
-    box-shadow: 0 0 40px rgba(125,249,255,0.08);
-  }
-
-  /* ============ БАЛАНС ============ */
-  .balance-label {
-    text-align: center; color:#7df9ff;
-    letter-spacing: 2px;
-    font-size: clamp(0.6rem, 2.5vw, 0.75rem);
-    opacity: 0.8;
-  }
-  .balance {
-    text-align: center;
-    font-size: clamp(2.5rem, 15vw, 4.5rem);
-    color: #7df9ff;
-    text-shadow: 0 0 30px #7df9ff;
-    margin: 4px 0;
-    font-weight: 900;
-    line-height: 1;
-  }
-  .balance-sub {
-    text-align:center;
-    color:#666;
-    font-size: clamp(0.6rem, 2vw, 0.8rem);
-    letter-spacing:2px;
-  }
-
-  .progress-wrap {
-    margin-top: 16px;
-    height: 8px;
-    background: rgba(125,249,255,0.1);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-  .progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #7df9ff, #a855f7, #ff6ec7);
-    width: 0%;
-    transition: width 0.8s ease;
-    box-shadow: 0 0 15px #7df9ff;
-  }
-  .progress-text {
-    text-align: center; margin-top: 8px;
-    font-size: clamp(0.6rem, 2.5vw, 0.75rem);
-    color: #7df9ff; letter-spacing: 2px;
-  }
-
-  h2 {
-    color:#a855f7;
-    font-size: clamp(0.9rem, 3vw, 1.1rem);
-    letter-spacing: 2px;
-    margin-bottom: 16px;
-  }
-
-  /* ============ СЕТКА ЛОКАЦИЙ ============ */
-  .locations-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: clamp(10px, 3vw, 16px);
-  }
-
-  .location-card {
-    background: rgba(125,249,255,0.05);
-    border: 1px solid rgba(125,249,255,0.2);
-    border-radius: 16px;
-    padding: clamp(12px, 3vw, 18px);
-    transition: all 0.3s;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .location-card.done {
-    border-color: #4ade80;
-    background: rgba(74,222,128,0.08);
-  }
-  .location-card .badge {
-    position: absolute; top: 12px; right: 12px;
-    background: #4ade80; color: #000;
-    font-size: 0.55rem; font-weight: 900;
-    padding: 4px 8px; border-radius: 50px;
-    letter-spacing: 1px;
-    z-index: 1;
-  }
-  .location-card h3 {
-    color:#fff;
-    font-size: clamp(0.85rem, 3vw, 0.95rem);
-    margin-bottom: 8px;
-    padding-right: 70px;
-    line-height: 1.25;
-  }
-  .location-card .desc {
-    font-size: clamp(0.65rem, 2.2vw, 0.75rem);
-    color: #b0b0b0;
-    line-height: 1.5;
-    margin-bottom: 14px;
-    flex: 1;
-    word-wrap: break-word;
-  }
-  .location-card .desc .addr {
-    color: #7df9ff;
-    display: block;
-    margin-bottom: 4px;
-  }
-  .location-card .points {
-    color:#ff6ec7; font-weight:900;
-    font-size: clamp(0.85rem, 2.5vw, 1rem);
-    margin-bottom: 12px;
-  }
-
-  /* ============ ФОТО-ЗОНА ============ */
-  .photo-zone {
-    border: 2px dashed rgba(125,249,255,0.3);
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.25s;
-    font-size: clamp(0.6rem, 2vw, 0.7rem);
-    color: #7df9ff;
-    letter-spacing: 1px;
-    position: relative;
-    overflow: hidden;
-    min-height: 70px;
-    display: flex; align-items: center; justify-content: center;
-    user-select: none;
-  }
-  .photo-zone:hover, .photo-zone:active {
-    border-color: #7df9ff;
-    background: rgba(125,249,255,0.08);
-  }
-  .photo-zone.has-photo {
-    border-style: solid;
-    border-color: #4ade80;
-    padding: 0;
-  }
-  .photo-zone img {
-    width: 100%;
-    height: auto;
-    max-height: 160px;
-    object-fit: cover;
-    border-radius: 10px;
-    display: block;
-  }
-  .photo-zone input { display: none; }
-  .photo-zone .photo-label {
-    position: absolute; bottom: 6px; right: 6px;
-    background: rgba(0,0,0,0.7);
-    padding: 2px 8px; border-radius: 50px;
-    font-size: 0.55rem; color: #7df9ff;
-    pointer-events: none;
-  }
-
-  /* ============ УВЕДОМЛЕНИЯ ============ */
-  .toast {
-    position: fixed; top: 20px; left: 50%;
-    transform: translateX(-50%) translateY(-150%);
-    background: #7df9ff; color: #000;
-    padding: 14px 24px; border-radius: 50px;
-    font-weight: 900; letter-spacing: 1px;
-    box-shadow: 0 0 40px rgba(125,249,255,0.8);
-    z-index: 9999;
-    transition: transform 0.4s cubic-bezier(0.68,-0.55,0.27,1.55);
-    font-size: clamp(0.7rem, 2.5vw, 0.85rem);
-    max-width: 90vw;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.error { background:#ff3b5c; box-shadow:0 0 40px rgba(255,59,92,0.8); }
-
-  .flash {
-    position: fixed; inset: 0; background: #7df9ff;
-    z-index: 9998; opacity: 0; pointer-events: none;
-    animation: flashAnim 0.7s ease-out;
-  }
-  @keyframes flashAnim {
-    0% { opacity: 0; } 30% { opacity: 0.7; } 100% { opacity: 0; }
-  }
-
-  /* ============ ПРОСМОТР ФОТО ============ */
-  .photo-viewer {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.95);
-    z-index: 2000;
-    display: none;
-    align-items: center; justify-content: center;
-    padding: 16px;
-  }
-  .photo-viewer.active { display: flex; }
-  .photo-viewer img {
-    max-width: 95vw;
-    max-height: 80vh;
-    border-radius: 16px;
-    border: 2px solid #7df9ff;
-    box-shadow: 0 0 60px rgba(125,249,255,0.5);
-    object-fit: contain;
-  }
-  .photo-viewer .close {
-    position: absolute;
-    top: max(16px, env(safe-area-inset-top));
-    right: 16px;
-    background: #ff3b5c; color: #fff;
-    border: none; width: 48px; height: 48px;
-    border-radius: 50%; font-size: 1.2rem;
-    cursor: pointer; font-weight: 900;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-  }
-
-  /* ============ ПРАВИЛА МАРШРУТА ============ */
-  .rules-card h2 {
-    margin-bottom: 18px;
-  }
-  .rules-list {
-    list-style: none;
-    counter-reset: rule;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .rules-list > li {
-    counter-increment: rule;
-    position: relative;
-    padding-left: 46px;
-    font-size: clamp(0.68rem, 2.3vw, 0.8rem);
-    color: #c8c8c8;
-    line-height: 1.6;
-  }
-  .rules-list > li::before {
-    content: counter(rule);
-    position: absolute;
-    left: 0;
-    top: -2px;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 0.8rem;
-    color: #060810;
-    background: linear-gradient(135deg, #7df9ff, #a855f7);
-    border-radius: 50%;
-    box-shadow: 0 0 15px rgba(125,249,255,0.5);
-  }
-  .rule-title {
-    display: block;
-    color: #7df9ff;
-    font-weight: 700;
-    letter-spacing: 1px;
-    font-size: clamp(0.72rem, 2.5vw, 0.85rem);
-    margin-bottom: 2px;
-    text-transform: uppercase;
-  }
-  .rules-sublist {
-    list-style: none;
-    margin-top: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .rules-sublist li {
-    position: relative;
-    padding-left: 18px;
-    color: #b0b0b0;
-    font-size: clamp(0.63rem, 2.1vw, 0.74rem);
-    line-height: 1.5;
-  }
-  .rules-sublist li::before {
-    content: '★';
-    position: absolute;
-    left: 0;
-    color: #ff6ec7;
-    font-size: 0.65rem;
-  }
-
-  /* ============ ПОДВАЛ ============ */
-  .site-footer {
-    position: relative;
-    z-index: 2;
-    margin-top: 8px;
-    padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
-    background: rgba(255,255,255,0.03);
-    border-top: 1px solid rgba(125,249,255,0.2);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  .footer-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    text-align: center;
-  }
-  .footer-title {
-    color: #a855f7;
-    font-size: clamp(0.7rem, 2.5vw, 0.9rem);
-    letter-spacing: 3px;
-    font-weight: 700;
-    margin-bottom: 14px;
-  }
-  .footer-map {
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid rgba(125,249,255,0.25);
-    box-shadow: 0 0 40px rgba(125,249,255,0.12);
-    max-width: 900px;
-    margin: 0 auto;
-  }
-  .footer-map img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .footer-note {
-    margin-top: 14px;
-    color: #7df9ff;
-    font-size: clamp(0.55rem, 2vw, 0.7rem);
-    letter-spacing: 2px;
-    opacity: 0.7;
-  }
-
-  /* ============ СПЕЦИАЛЬНО ДЛЯ МОБИЛЬНЫХ ============ */
-  @media (max-width: 768px) {
-    input[type="file"] {
-      capture: environment;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Для Ксюши ♥</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-  }
-</style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0a040d;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier New', Courier, monospace;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    #love-text {
+      position: fixed;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      text-align: center;
+      color: #ffb3c1;
+      font-size: clamp(20px, 5.5vw, 30px);
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #ff4d6d, 0 0 22px #c9184a;
+      opacity: 0;
+      transition: opacity 1.8s ease, transform 1.8s ease;
+      pointer-events: none;
+    }
+    #love-text.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+  </style>
 </head>
 <body>
-  <canvas id="stars"></canvas>
-  <canvas id="rockets"></canvas>
-  <div class="planet planet1"></div>
-  <div class="planet planet2"></div>
+  <canvas id="scene"></canvas>
+  <div id="love-text">Я люблю тебя, Ксюша ♥</div>
 
-  <div class="container">
-    <header>
-      <h1>ГАГАРИНСКИЙ<br>МАРШРУТ</h1>
-      <p class="subtitle">◆ ФЕСТИВАЛЬ В ОРЕНБУРГЕ ◆</p>
-      <p class="subtitle2">Фотографируй локации · Собирай звёзды · Открывай историю</p>
-    </header>
-
-    <div class="card">
-      <p class="balance-label">ТВОЙ КОСМИЧЕСКИЙ БАЛАНС</p>
-      <div class="balance" id="balance">0</div>
-      <p class="balance-sub">★ ИЗ 100 БАЛЛОВ ★</p>
-      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <p class="progress-text" id="progressText">0 / 5 ЛОКАЦИЙ</p>
-    </div>
-
-    <div class="card">
-      <h2>🪐 ТОЧКИ МАРШРУТА</h2>
-      <div class="locations-grid" id="locations"></div>
-    </div>
-
-    <!-- ============ ПРАВИЛА МАРШРУТА ============ -->
-    <div class="card rules-card">
-      <h2>📜 ПРАВИЛА МАРШРУТА</h2>
-      <ol class="rules-list">
-        <li>
-          <span class="rule-title">Старт</span>
-          На главной сцене ведущий рассказывает суть «Гагаринского маршрута». На фоне — QR-код.
-          Участник сканирует его и получает карту маршрута. Также с картой можно ознакомиться
-          в сообществе «Гагаринский маршрут» города Оренбург в социальной сети ВКонтакте.
-        </li>
-        <li>
-          <span class="rule-title">Точки маршрута</span>
-          На пути следования установлены пять картонных фигур космонавтов с QR-кодами:
-          <ul class="rules-sublist">
-            <li>Здание бывшего Оренбургского высшего военного авиационного училища лётчиков
-              (ул. Советская, 1) — ныне кадетская школа-интернат им. И.И. Неплюева;</li>
-            <li>Дом-музей имени Юрия и Валентины Гагариных (ул. Чичерина, 35);</li>
-            <li>Памятник Ю.А. Гагарину (пересечение ул. Советской и ул. Володарского);</li>
-            <li>Оренбургский областной драматический театр им. М. Горького (ул. Советская, 26);</li>
-            <li>Оренбургский государственный татарский драматический театр им. М. Файзи
-              (ул. Советская, 52).</li>
-          </ul>
-        </li>
-        <li>
-          <span class="rule-title">Прохождение точки</span>
-          Участник подходит к картонной фигуре космонавта, находит на ней QR-код, сканирует его
-          и делает селфи.
-        </li>
-        <li>
-          <span class="rule-title">Начисление баллов</span>
-          За каждое селфи начисляются баллы в сайте с ботом.
-        </li>
-        <li>
-          <span class="rule-title">Финиш маршрута</span>
-          Вечером первого дня (20:00–21:00) участники возвращаются к главной сцене, где у ларька
-          «Финиш маршрута» показывают накопленные баллы и обменивают их на сувенирную продукцию
-          (футболки, шопперы, вязаные игрушки-космонавты, блокноты).
-        </li>
-        <li>
-          <span class="rule-title">Второй день</span>
-          13 апреля с 12:00 до 18:00 на улице Советской у тех, кто не успел, есть возможность
-          пройти квест и собрать баллы.
-        </li>
-      </ol>
-    </div>
-  </div>
-
-  <!-- ============ ПОДВАЛ ============ -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <p class="footer-title">КАРТА МАРШРУТА</p>
-      <div class="footer-map">
-        <img src="map.jpg" alt="Карта Гагаринского маршрута в Оренбурге" loading="lazy">
-      </div>
-      <p class="footer-note">ГАГАРИНСКИЙ МАРШРУТ · ОРЕНБУРГ</p>
-    </div>
-  </footer>
-
-  <div class="photo-viewer" id="photoViewer">
-    <button class="close" onclick="closePhotoViewer()">✕</button>
-    <img id="photoViewerImg" src="" alt="Фото">
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-<script>
-// ============ КОНФИГ ЛОКАЦИЙ (5 точек = 100 баллов) ============
-const LOCATIONS = [
-  {
-    id: 1,
-    name: "Оренбургское ВВВАУЛ",
-    short: "ул. Советская, 1",
-    desc: "Здание бывшего Оренбургского высшего военного авиационного училища лётчиков. Сейчас здесь располагается Оренбургская кадетская школа-интернат имени И.И. Неплюева. Именно здесь будущий космонавт постигал азы лётного мастерства.",
-    points: 30
-  },
-  {
-    id: 2,
-    name: "Дом-музей Гагариных",
-    short: "ул. Чичерина, 35",
-    desc: "Дом-музей имени Юрия и Валентины Гагариных. Это место, где жила семья его будущей жены, и где Гагарин бывал в годы учёбы.",
-    points: 25
-  },
-  {
-    id: 3,
-    name: "Памятник Ю.А. Гагарину",
-    short: "Советская / Володарского",
-    desc: "Памятник Ю.А. Гагарину на пересечении улиц. Центральная точка притяжения туристов.",
-    points: 20
-  },
-  {
-    id: 4,
-    name: "Драматический театр",
-    short: "ул. Советская, 26",
-    desc: "Оренбургский областной драматический театр им. М. Горького. В советские годы это было одно из любимых мест досуга курсантов.",
-    points: 15
-  },
-  {
-    id: 5,
-    name: "Татарский драмтеатр",
-    short: "ул. Советская, 52",
-    desc: "Оренбургский государственный татарский драматический театр им. М. Файзи. Еще одна историческая точка на главной пешеходной улице города, где кипела культурная жизнь в годы учебы Гагарина.",
-    points: 10
-  }
-];
-
-const MAX_POINTS = 100;
-
-// ============ STATE ============
-let state = loadState();
-function loadState() {
-  try {
-    const s = JSON.parse(localStorage.getItem('gagarinRouteUniv'));
-    if (!s || !Array.isArray(s.scanned)) throw 0;
-    return { balance: s.balance || 0, scanned: s.scanned, photos: s.photos || {} };
-  } catch { return { balance: 0, scanned: [], photos: {} }; }
-}
-function saveState() { localStorage.setItem('gagarinRouteUniv', JSON.stringify(state)); }
-
-// ============ UI ============
-const balanceEl = document.getElementById('balance');
-const locationsEl = document.getElementById('locations');
-const toastEl = document.getElementById('toast');
-const progressBar = document.getElementById('progressBar');
-const progressText = document.getElementById('progressText');
-
-function renderBalance() {
-  balanceEl.textContent = state.balance;
-  const pct = Math.round((state.scanned.length / LOCATIONS.length) * 100);
-  progressBar.style.width = pct + '%';
-  progressText.textContent = `${state.scanned.length} / ${LOCATIONS.length} ЛОКАЦИЙ`;
-}
-
-function renderLocations() {
-  locationsEl.innerHTML = LOCATIONS.map(loc => {
-    const done = state.scanned.includes(loc.id);
-    const photo = state.photos[loc.id];
-    return `
-      <div class="location-card ${done ? 'done' : ''}">
-        ${done ? '<span class="badge">✓ ПОСЕЩЕНО</span>' : ''}
-        <h3>${loc.name}</h3>
-        <div class="desc">
-          <span class="addr">${loc.short}</span>
-          ${loc.desc}
-        </div>
-        <div class="points">+${loc.points} ★</div>
-        <div class="photo-zone ${photo ? 'has-photo' : ''}" data-loc="${loc.id}">
-          ${photo
-            ? `<img src="${photo}" alt="Фото"><span class="photo-label">📷 ПРОСМОТР</span>`
-            : `📷 СДЕЛАТЬ ФОТО`}
-          <input type="file" accept="image/*" data-loc="${loc.id}">
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  document.querySelectorAll('.photo-zone').forEach(zone => {
-    const locId = parseInt(zone.dataset.loc);
-    const input = zone.querySelector('input');
-
-    zone.addEventListener('click', (e) => {
-      if (e.target.tagName === 'INPUT') return;
-      if (zone.classList.contains('has-photo')) {
-        openPhotoViewer(state.photos[locId]);
-      } else {
-        input.click();
-      }
-    });
-
-    input.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > 5 * 1024 * 1024) {
-        return showToast('❌ Файл больше 5 МБ', true);
-      }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        compressImage(ev.target.result, 800, (compressed) => {
-          state.photos[locId] = compressed;
-          saveState();
-          renderLocations();
-          showToast('📷 Фото добавлено');
-          if (!state.scanned.includes(locId)) {
-            setTimeout(() => awardPoints(locId), 400);
-          }
-        });
-      };
-      reader.readAsDataURL(file);
-    });
-  });
-}
-
-function compressImage(dataUrl, maxSize, cb) {
-  const img = new Image();
-  img.onload = () => {
-    let { width, height } = img;
-    if (width > height && width > maxSize) {
-      height = Math.round(height * maxSize / width);
-      width = maxSize;
-    } else if (height > maxSize) {
-      width = Math.round(width * maxSize / height);
-      height = maxSize;
-    }
-    const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
+  <script>
+    const canvas = document.getElementById('scene');
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, width, height);
-    cb(canvas.toDataURL('image/jpeg', 0.8));
-  };
-  img.src = dataUrl;
-}
+    const textEl = document.getElementById('love-text');
 
-function openPhotoViewer(src) {
-  document.getElementById('photoViewerImg').src = src;
-  document.getElementById('photoViewer').classList.add('active');
-}
-function closePhotoViewer() {
-  document.getElementById('photoViewer').classList.remove('active');
-}
-window.closePhotoViewer = closePhotoViewer;
+    const GRID_W = 90;
+    const GRID_H = 160;
+    canvas.width = GRID_W;
+    canvas.height = GRID_H;
 
-function showToast(msg, isError = false) {
-  toastEl.textContent = msg;
-  toastEl.className = 'toast show' + (isError ? ' error' : '');
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2800);
-}
-function flash() {
-  const f = document.createElement('div');
-  f.className = 'flash';
-  document.body.appendChild(f);
-  setTimeout(() => f.remove(), 700);
-}
-
-// ============ НАЧИСЛЕНИЕ ============
-function awardPoints(locationId) {
-  const loc = LOCATIONS.find(l => l.id === locationId);
-  if (!loc) return showToast('❌ Неизвестная локация', true);
-  if (state.scanned.includes(loc.id)) {
-    return showToast('⚠️ Эта локация уже посещена', true);
-  }
-  state.scanned.push(loc.id);
-  state.balance += loc.points;
-  saveState();
-  renderBalance();
-  renderLocations();
-  flash();
-  showToast(`✅ +${loc.points} ★`);
-
-  if (state.scanned.length === LOCATIONS.length) {
-    setTimeout(() => {
-      showToast(`🏆 МАРШРУТ ПРОЙДЕН! Все ${MAX_POINTS} ★ твои!`);
-      celebrate();
-    }, 1200);
-  }
-}
-
-function celebrate() {
-  for (let i = 0; i < 40; i++) {
-    setTimeout(() => {
-      const c = document.createElement('div');
-      const colors = ['#7df9ff', '#a855f7', '#ff6ec7', '#4ade80'];
-      c.style.cssText = `
-        position: fixed; width: 8px; height: 8px;
-        background: ${colors[i % colors.length]};
-        border-radius: 50%;
-        left: ${Math.random() * 100}vw;
-        top: ${Math.random() * 100}vh;
-        box-shadow: 0 0 20px currentColor;
-        pointer-events: none;
-        z-index: 9999;
-        animation: pop 1.2s ease-out forwards;
-      `;
-      document.body.appendChild(c);
-      setTimeout(() => c.remove(), 1300);
-    }, i * 40);
-  }
-}
-const style = document.createElement('style');
-style.textContent = `@keyframes pop { 0%{transform:scale(0);opacity:1;} 50%{transform:scale(2);} 100%{transform:scale(0);opacity:0;} }`;
-document.head.appendChild(style);
-
-// ============ ЗВЁЗДЫ ============
-const canvas = document.getElementById('stars');
-const ctx = canvas.getContext('2d');
-let stars = [];
-function initStars() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  stars = Array.from({ length: 150 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    r: Math.random() * 1.5 + 0.3,
-    alpha: Math.random(),
-    speed: Math.random() * 0.02 + 0.005,
-    dir: Math.random() > 0.5 ? 1 : -1
-  }));
-}
-function animateStars() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  stars.forEach(s => {
-    s.alpha += s.speed * s.dir;
-    if (s.alpha <= 0.1 || s.alpha >= 1) s.dir *= -1;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
-    ctx.fill();
-  });
-  requestAnimationFrame(animateStars);
-}
-
-// ============ РАКЕТЫ ============
-const rCanvas = document.getElementById('rockets');
-const rCtx = rCanvas.getContext('2d');
-let rockets = [];
-
-function drawRocket(ctx, x, y, angle, size, color) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.scale(size, size);
-
-  const grad = ctx.createLinearGradient(-20, 0, -40, 0);
-  grad.addColorStop(0, 'rgba(255,200,100,0.9)');
-  grad.addColorStop(0.5, 'rgba(255,100,50,0.6)');
-  grad.addColorStop(1, 'rgba(255,50,0,0)');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.moveTo(-18, -6);
-  ctx.lineTo(-40 - Math.random() * 10, 0);
-  ctx.lineTo(-18, 6);
-  ctx.fill();
-
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(20, 0);
-  ctx.lineTo(-15, -10);
-  ctx.lineTo(-15, 10);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#7df9ff';
-  ctx.shadowBlur = 10;
-  ctx.shadowColor = '#7df9ff';
-  ctx.beginPath();
-  ctx.arc(0, 0, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.shadowBlur = 0;
-
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-15, -6);
-  ctx.lineTo(-22, -14);
-  ctx.lineTo(-10, -10);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(-15, 6);
-  ctx.lineTo(-22, 14);
-  ctx.lineTo(-10, 10);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function spawnRocket() {
-  const colors = ['#a855f7', '#ff6ec7', '#7df9ff', '#c084fc'];
-  const angle = Math.random() * Math.PI * 2;
-  const speed = 0.8 + Math.random() * 1.5;
-  rockets.push({
-    x: -60,
-    y: Math.random() * rCanvas.height,
-    vx: Math.cos(angle) * speed + 2,
-    vy: Math.sin(angle) * speed,
-    size: 0.6 + Math.random() * 0.7,
-    color: colors[Math.floor(Math.random() * colors.length)],
-    angle: Math.atan2(Math.sin(angle) * speed, Math.cos(angle) * speed + 2),
-    life: 0
-  });
-}
-
-function initRockets() {
-  rCanvas.width = window.innerWidth;
-  rCanvas.height = window.innerHeight;
-}
-function animateRockets() {
-  rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
-  rockets.forEach((r, i) => {
-    r.x += r.vx;
-    r.y += r.vy;
-    r.life++;
-    r.angle = Math.atan2(r.vy, r.vx);
-    drawRocket(rCtx, r.x, r.y, r.angle, r.size, r.color);
-    if (r.x > rCanvas.width + 100 || r.y < -100 || r.y > rCanvas.height + 100) {
-      rockets.splice(i, 1);
+    function resize() {
+      const ratio = GRID_W / GRID_H;
+      let w = window.innerWidth;
+      let h = window.innerHeight;
+      if (w / h > ratio) {
+        w = h * ratio;
+      } else {
+        h = w / ratio;
+      }
+      canvas.style.width = `${Math.floor(w)}px`;
+      canvas.style.height = `${Math.floor(h)}px`;
     }
-  });
-  requestAnimationFrame(animateRockets);
-}
+    window.addEventListener('resize', resize);
+    resize();
 
-setInterval(spawnRocket, 2000);
-setTimeout(() => { spawnRocket(); spawnRocket(); }, 500);
+    const stars = Array.from({ length: 48 }, () => ({
+      x: Math.floor(Math.random() * (GRID_W - 6)) + 3,
+      y: Math.floor(Math.random() * (GRID_H - 12)) + 3,
+      phase: Math.random() * Math.PI * 2,
+      col: ['#3d1c33', '#6e2b4b', '#a3486b'][Math.floor(Math.random() * 3)]
+    }));
 
-window.addEventListener('resize', () => {
-  initStars();
-  initRockets();
-});
-initStars(); animateStars();
-initRockets(); animateRockets();
+    const petals = Array.from({ length: 26 }, () => ({
+      x: Math.random() * (GRID_W - 10) + 5,
+      y: Math.random() * -GRID_H,
+      vy: 0.25 + Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2,
+      col: ['#ff4d6d', '#ff758f', '#ffb3c1', '#ffccd5'][Math.floor(Math.random() * 4)]
+    }));
 
-// ============ СТАРТ ============
-renderBalance();
-renderLocations();
-</script>
+    function petalColor(v, light) {
+      if (light < 0.22) return '#590d22';
+      if (light < 0.38) return '#800f2f';
+      if (v < 0.35) return '#a4133c';
+      if (light < 0.60) return '#c9184a';
+      if (light < 0.78) return '#ff4d6d';
+      if (v < 0.88) return '#ff758f';
+      return '#ffb3c1';
+    }
+
+    let t = 0;
+    let textShown = false;
+
+    function resetAnimation() {
+      t = 0;
+      textShown = false;
+      textEl.classList.remove('visible');
+    }
+    window.addEventListener('pointerdown', resetAnimation);
+
+    function drawPixel(x, y, col) {
+      if (x >= 0 && x < GRID_W && y >= 0 && y < GRID_H) {
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+
+    function loop() {
+      ctx.fillStyle = '#0a040d';
+      ctx.fillRect(0, 0, GRID_W, GRID_H);
+
+      const zBuf = new Float32Array(GRID_W * GRID_H).fill(-1e9);
+
+      // Этапы роста цветка:
+      // 0..2.2с — растёт стебель снизу вверх
+      // 1.2..3.0с — появляются листья
+      // 2.0..5.2с — распускается бутон розы
+      const stemGrow = Math.min(1, t / 2.2);
+      const leafGrow = Math.max(0, Math.min(1, (t - 1.2) / 1.6));
+      let bloom = Math.max(0, Math.min(1, (t - 2.0) / 3.0));
+      bloom = 1 - Math.pow(1 - bloom, 3);
+
+      if (t > 4.4 && !textShown) {
+        textShown = true;
+        textEl.classList.add('visible');
+      }
+
+      const cx = Math.floor(GRID_W / 2);
+      const cy = Math.floor(GRID_H * 0.40);
+
+      // 1. Ночное сияние позади бутона (усиливается по мере распускания)
+      if (bloom > 0.05) {
+        const maxR = Math.floor(34 * bloom);
+        for (let y = cy - maxR; y <= cy + maxR; y++) {
+          for (let x = cx - maxR; x <= cx + maxR; x++) {
+            const dist = Math.hypot(x - cx, y - cy);
+            if (dist < 16 * bloom) drawPixel(x, y, '#240b1d');
+            else if (dist < 26 * bloom) drawPixel(x, y, '#190714');
+            else if (dist < 34 * bloom) drawPixel(x, y, '#11050e');
+          }
+        }
+      }
+
+      // 2. Мерцающие звёзды
+      for (const s of stars) {
+        if (Math.sin(t * 2.4 + s.phase) > 0.1) {
+          drawPixel(s.x, s.y, s.col);
+        }
+      }
+
+      // 3. Падающие лепестки (появляются после распускания)
+      if (bloom > 0.5) {
+        for (const p of petals) {
+          p.y += p.vy;
+          p.phase += 0.05;
+          if (p.y > GRID_H + 3) {
+            p.y = -3;
+            p.x = Math.random() * (GRID_W - 10) + 5;
+          }
+          const px = Math.floor(p.x + Math.sin(p.phase) * 2.2);
+          const py = Math.floor(p.y);
+          drawPixel(px, py, p.col);
+          drawPixel(px + 1, py, p.col);
+          drawPixel(px, py + 1, '#c9184a');
+        }
+      }
+
+      const pulse = 1 + 0.035 * Math.sin(t * 2.4);
+      const angleY = t * 0.72;
+      const cosA = Math.cos(angleY), sinA = Math.sin(angleY);
+      const tilt = 0.46;
+      const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+
+      // 4. Вырастающий стебель (растёт снизу вверх)
+      const stemSteps = Math.floor(135 * stemGrow);
+      for (let s = 0; s < stemSteps; s++) {
+        // st от 1.0 (низ) до 0.0 (верх)
+        const st = 1.0 - (s / 135);
+        const sy = 3.0 + st * 22.0;
+        const sx = Math.sin(st * 2.7) * 1.3;
+        const sz = 0.0;
+
+        const ry = sy * cosT - sz * sinT;
+        const rz = sy * sinT + sz * cosT;
+        const ooz = 1 / (rz + 32.0);
+
+        const px = Math.floor(GRID_W / 2 + sx * ooz * 56.0);
+        const py = Math.floor(GRID_H * 0.40 + ry * ooz * 56.0);
+
+        for (let dx = 0; dx <= 1; dx++) {
+          const gx = px + dx;
+          if (gx >= 0 && gx < GRID_W && py >= 0 && py < GRID_H) {
+            const idx = py * GRID_W + gx;
+            if (ooz > zBuf[idx]) {
+              zBuf[idx] = ooz;
+              drawPixel(gx, py, dx === 0 ? '#52b788' : '#2d6a4f');
+            }
+          }
+        }
+      }
+
+      // 5. Раскрывающиеся листья
+      if (leafGrow > 0) {
+        const uMax = Math.floor(28 * leafGrow);
+        for (const side of [-1, 1]) {
+          for (let u = 0; u < uMax; u++) {
+            const ut = u / 28;
+            const wf = Math.sin(ut * Math.PI);
+            for (let w = -6; w <= 6; w++) {
+              const wt = w / 6;
+              const lx = side * (ut * 6.5 * leafGrow) + Math.sin(0.45 * 2.7) * 1.3;
+              const ly = 11.0 + side * 2.2 - wf * 1.8 + wt * wf * 1.4;
+              const lz = wf * 1.1;
+
+              const rx = lx * cosA - lz * sinA;
+              const rz1 = lx * sinA + lz * cosA;
+              const ry = ly * cosT - rz1 * sinT;
+              const rz = ly * sinT + rz1 * cosT;
+              const ooz = 1 / (rz + 32.0);
+
+              const px = Math.floor(GRID_W / 2 + rx * ooz * 56.0);
+              const py = Math.floor(GRID_H * 0.40 + ry * ooz * 56.0);
+
+              if (px >= 0 && px < GRID_W && py >= 0 && py < GRID_H) {
+                const idx = py * GRID_W + px;
+                if (ooz > zBuf[idx]) {
+                  zBuf[idx] = ooz;
+                  drawPixel(px, py, wt < 0 ? '#74c69d' : '#40916c');
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 6. Распускающийся 3D-бутон розы
+      if (bloom > 0.01) {
+        const uSteps = 140;
+        const vSteps = 65;
+        for (let i = 0; i < uSteps; i++) {
+          const u = (i / uSteps) * 2 * Math.PI * 3.5;
+          for (let j = 0; j < vSteps; j++) {
+            const v = j / vSteps;
+            const petalsCnt = 5.0;
+            const wave = 1.0 + 0.35 * Math.sin(petalsCnt * u + v * 4.3);
+            const radius = Math.pow(v, 0.72) * 13.5 * bloom * pulse * wave;
+
+            const x = radius * Math.cos(u);
+            const z = radius * Math.sin(u);
+            const y = (-9.2 * Math.pow(v, 1.35) + 2.8 * Math.sin(v * Math.PI) * Math.cos(petalsCnt * u)) * bloom + 3.0;
+
+            const rx = x * cosA - z * sinA;
+            const rz1 = x * sinA + z * cosA;
+            const ry = y * cosT - rz1 * sinT;
+            const rz = y * sinT + rz1 * cosT;
+
+            const depth = rz + 32.0;
+            if (depth <= 1.0) continue;
+            const ooz = 1 / depth;
+
+            const px = Math.floor(GRID_W / 2 + rx * ooz * 56.0);
+            const py = Math.floor(GRID_H * 0.40 + ry * ooz * 56.0);
+
+            if (px >= 0 && px < GRID_W && py >= 0 && py < GRID_H) {
+              const idx = py * GRID_W + px;
+              if (ooz > zBuf[idx]) {
+                zBuf[idx] = ooz;
+                const light = Math.max(0, Math.min(1, (ry * -0.35 + rz * 0.75 + radius * 0.32) / 16.0 + 0.42));
+                drawPixel(px, py, petalColor(v, light));
+              }
+            }
+          }
+        }
+      }
+
+      t += 0.035;
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
 </body>
 </html>
